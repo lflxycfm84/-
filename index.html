@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Yuqing · Archive</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; }
+  body {
+    font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+    background: #f4f6f9;
+    color: #10141c;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- 开场 ---------- */
+  #gate {
+    position: fixed; inset: 0; z-index: 100;
+    background: #05070c;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: opacity .9s ease, visibility .9s;
+  }
+  #gate.open { opacity: 0; visibility: hidden; }
+  #flare {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 24px 6px rgba(190,215,255,.9), 0 0 80px 20px rgba(120,170,255,.45);
+    animation: breathe 2.6s ease-in-out infinite;
+  }
+  @keyframes breathe {
+    0%,100% { transform: scale(1); opacity: .75; }
+    50% { transform: scale(1.6); opacity: 1; }
+  }
+  #gate p {
+    margin-top: 34px; color: #8fa3c4;
+    font-size: 12px; letter-spacing: .5em; text-indent: .5em;
+  }
+  #gate .en {
+    margin-top: 12px; color: #3d4c66; font-size: 10px; letter-spacing: .35em; text-indent: .35em;
+  }
+
+  /* ---------- 页面 ---------- */
+  #page { display: none; padding: 26px 18px 60px; position: relative; overflow: hidden; }
+  #page.show { display: block; animation: fadein 1.2s ease; }
+  @keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+  .deco-line {
+    position: absolute; background: #14213d; opacity: .08;
+  }
+  .dl1 { width: 1px; height: 140%; left: 8%; top: -10%; transform: rotate(18deg); }
+  .dl2 { width: 1px; height: 140%; right: 12%; top: -10%; transform: rotate(-14deg); }
+  .dl3 { width: 60%; height: 1px; right: -10%; top: 30%; transform: rotate(-8deg); background: #2b6cb0; opacity: .18; }
+
+  .head { position: relative; z-index: 2; }
+  .file-no {
+    font-size: 10px; letter-spacing: .4em; color: #2b6cb0;
+    border: 1px solid #2b6cb0; display: inline-block;
+    padding: 5px 12px 5px 16px; margin-bottom: 18px;
+  }
+  h1 { font-size: 34px; letter-spacing: .28em; font-weight: 700; color: #0d1b33; }
+  .head .en-title {
+    margin-top: 8px; font-size: 11px; letter-spacing: .3em; color: #5a6b85;
+  }
+  .rule { margin: 20px 0 26px; height: 3px; width: 64px;
+    background: linear-gradient(90deg, #14213d 50%, #2b6cb0 50%); }
+
+  .card {
+    position: relative; z-index: 2;
+    border: 1px solid #14213d; outline: 1px solid #14213d; outline-offset: 3px;
+    background: #fff; margin-bottom: 22px;
+  }
+  .card + .card { margin-top: 26px; }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; border-bottom: 1px solid #14213d;
+    background: #14213d; color: #eef3fb;
+  }
+  .card-head .cn { font-size: 15px; letter-spacing: .3em; }
+  .card-head .en { font-size: 9px; letter-spacing: .25em; color: #7f9cc9; }
+  .card-body { padding: 16px; font-size: 14px; line-height: 2; color: #1c2433; display: none; }
+  .card.open .card-body { display: block; animation: fadein .5s ease; }
+  .card-head::after { content: "+"; font-size: 18px; color: #9db8e2; transition: transform .3s; }
+  .card.open .card-head::after { content: "−"; }
+
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; padding: 16px; }
+  .tag {
+    font-size: 12px; letter-spacing: .15em; padding: 6px 12px;
+    border: 1px solid #14213d; color: #14213d; background: #eef2f9;
+  }
+  .tag.blue { background: #14213d; color: #fff; border-color: #14213d; }
+
+  .kv { display: flex; padding: 2px 0; }
+  .kv .k { width: 5.5em; color: #2b6cb0; letter-spacing: .2em; flex-shrink: 0; }
+  .notice-list { list-style: none; }
+  .notice-list li {
+    padding: 8px 0 8px 18px; position: relative;
+    border-bottom: 1px dashed #c9d4e6; font-size: 13px; line-height: 1.9;
+  }
+  .notice-list li:last-child { border-bottom: none; }
+  .notice-list li::before {
+    content: "§"; position: absolute; left: 0; color: #2b6cb0;
+  }
+  .link-slot {
+    display: block; margin: 10px 0; padding: 12px 14px;
+    border: 1px solid #2b6cb0; color: #2b6cb0; text-decoration: none;
+    font-size: 13px; letter-spacing: .1em; background: #f0f5fc;
+  }
+  .link-slot span.en { display: block; font-size: 9px; letter-spacing: .3em; color: #7f9cc9; margin-top: 4px; }
+  .placeholder { color: #8593a8; font-size: 12px; }
+
+  .footer {
+    position: relative; z-index: 2; margin-top: 40px; text-align: center;
+    font-size: 9px; letter-spacing: .4em; color: #9aa7ba;
+  }
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div id="flare"></div>
+  <p>轻 触 唤 醒</p>
+  <div class="en">TOUCH THE LIGHT</div>
+</div>
+
+<div id="page">
+  <div class="deco-line dl1"></div>
+  <div class="deco-line dl2"></div>
+  <div class="deco-line dl3"></div>
+
+  <div class="head">
+    <div class="file-no">FILE NO. 001 — YU QING</div>
+    <h1>郁青</h1>
+    <div class="en-title">SILENT WARD · PRIVATE ARCHIVE</div>
+    <div class="rule"></div>
+  </div>
+
+  <div class="card open">
+    <div class="card-head"><span class="cn">档案</span><span class="en">PROFILE</span></div>
+    <div class="tag-row">
+      <span class="tag blue">女</span>
+      <span class="tag">18</span>
+      <span class="tag">天蝎座</span>
+      <span class="tag">INFP</span>
+      <span class="tag">性取向 · 双</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="cn">三恋风格</span><span class="en">MODES</span></div>
+    <div class="card-body">
+      <div class="kv"><span class="k">主接单</span><span>温病剖析</span></div>
+      <div class="kv"><span class="k">副接单</span><span>高恋引导</span></div>
+      <div class="kv"><span class="k">偶尔接</span><span>病虐</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="cn">须知</span><span class="en">NOTICE</span></div>
+    <div class="card-body">
+      <ul class="notice-list">
+        <li>开始前请告知我你的昵称、性别、雷点、喜点等。</li>
+        <li>不满意请在 10min 前退单/换人，10min 后不退不换，不接受无理由客诉。</li>
+        <li>打字速度一般，每单时长根据单内情况 ±5min 内波动，介意请勿下单。</li>
+        <li>不拒熟人/男板，但请在开始前如实告知；若在单中被认出则默认转普。</li>
+        <li>下单默认恋人关系——我希望你需要我。</li>
+        <li>旁观请自觉跟上，因自身原因漏看与本人无关；旁观在单期间请勿发言，违者永拒。</li>
+        <li>拼刺刀等特殊情况若未提前告知恕不招待，将根据本场具体转普/送单。</li>
+        <li>如若感到不适请说出「郁青 停下」，我会调整或结束我们本次的约会。</li>
+        <li>截屏/录屏请提前告知，请勿私自外传。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="cn">板评</span><span class="en">REVIEWS</span></div>
+    <div class="card-body">
+      <a class="link-slot" href="#" onclick="return false;">文档整理中，敬请期待<span class="en">PENDING</span></a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><span class="cn">话术</span><span class="en">SCRIPTS</span></div>
+    <div class="card-body">
+      <a class="link-slot" href="#" onclick="return false;">文档整理中，敬请期待<span class="en">PENDING</span></a>
+    </div>
+  </div>
+
+  <div class="footer">ARCHIVED · DO NOT REDISTRIBUTE</div>
+</div>
+
+<script>
+  var gate = document.getElementById('gate');
+  var page = document.getElementById('page');
+  gate.addEventListener('click', function () {
+    gate.classList.add('open');
+    page.classList.add('show');
+  });
+  document.querySelectorAll('.card-head').forEach(function (h) {
+    h.addEventListener('click', function () {
+      h.parentElement.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>
